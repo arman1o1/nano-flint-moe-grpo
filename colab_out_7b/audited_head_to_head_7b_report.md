@@ -76,25 +76,7 @@ Evaluating repair rate in isolation creates an apparent paradox due to condition
 
 ## 5. Hardware & Upcycling Architecture
 
-```mermaid
-graph TD
-    subgraph Transformer Layer [Transformer Layers 2..27]
-        Input["Hidden State X: 3584-dim"] --> Attn["Self-Attention / RoPE"]
-        Attn --> LayerNorm["Post-Attention LayerNorm"]
-        LayerNorm --> SharedExp["Shared Expert: Frozen Base SwiGLU MLP"]
-        LayerNorm --> Router["MoE Router: Linear 3584 -> 8"]
-        Router --> Softmax["Softmax + Expert Bias"]
-        Softmax --> TopK["Top-2 Gating Selection"]
-        TopK --> E1["Expert 1: SiLU Rank-128 * 0.5"]
-        TopK --> E2["Expert 2: SiLU Rank-128 * 0.5"]
-        TopK --> En["Expert 8: SiLU Rank-128 * 0.5"]
-        SharedExp --> Sum["Accumulate Output"]
-        E1 --> Sum
-        E2 --> Sum
-        En --> Sum
-        Sum --> Out["Residual Add + Next Layer"]
-    end
-```
+![Nano-Flint 7B Sparse MoE Architecture](./architecture_diagram.png)
 
 | Parameter Category | Specification |
 | :--- | :--- |

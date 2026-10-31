@@ -50,25 +50,7 @@ Evaluated sequentially on the exact same **150 held-out MBPP Sanitized test task
 
 ## Architecture & Training Pipeline
 
-```mermaid
-graph TD
-    subgraph Transformer Layer [Upcycled Transformer Layers 2..27]
-        Input["Hidden State X: 3584-dim"] --> Attn["Self-Attention / RoPE"]
-        Attn --> LayerNorm["Post-Attention LayerNorm"]
-        LayerNorm --> SharedExp["Shared Expert: Frozen Base SwiGLU MLP"]
-        LayerNorm --> Router["MoE Router: Linear 3584 -> 8 + Z-Loss"]
-        Router --> Softmax["Softmax + Dynamic Expert Bias"]
-        Softmax --> TopK["Top-2 Gating Selection"]
-        TopK --> E1["Expert 1: SiLU Rank-128 * 0.5"]
-        TopK --> E2["Expert 2: SiLU Rank-128 * 0.5"]
-        TopK --> En["Expert 8: SiLU Rank-128 * 0.5"]
-        SharedExp --> Sum["Accumulate Output"]
-        E1 --> Sum
-        E2 --> Sum
-        En --> Sum
-        Sum --> Out["Residual Add + Next Layer"]
-    end
-```
+![Nano-Flint 7B Sparse MoE Architecture](./architecture_diagram.png)
 
 ### 1. Sparse MoE Upcycling (`FlintSparseMoEMLP`)
 - **Frozen Shared Expert**: Preserves the pre-trained SwiGLU MLP weights in `torch.bfloat16`.
