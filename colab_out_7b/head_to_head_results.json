@@ -1,0 +1,22 @@
+{
+  "base_model": {
+    "turn1_pass_at_1": 32.0,
+    "turn2_repair_rate": 69.61,
+    "overall_pass_at_2": 79.33,
+    "mean_final_assertion_rate": 81.33,
+    "syntax_valid_pct": 92.0
+  },
+  "nano_flint_moe": {
+    "turn1_pass_at_1": 78.67,
+    "turn2_repair_rate": 18.75,
+    "overall_pass_at_2": 82.67,
+    "mean_final_assertion_rate": 86.44,
+    "syntax_valid_pct": 99.33
+  },
+  "net_improvements": {
+    "turn1_delta": 46.67,
+    "repair_rate_delta": -50.86,
+    "overall_pass_delta": 3.34,
+    "assertion_rate_delta": 5.11
+  }
+}
