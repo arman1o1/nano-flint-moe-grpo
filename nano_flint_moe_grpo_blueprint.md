@@ -4,7 +4,7 @@
 
 Inspired by [Recursive Flint](https://recursive.com/updates/introducing-recursive-flint) ([`RecursiveSI/flint`](https://huggingface.co/RecursiveSI/flint)), which pairs 2 initial dense layers with fine-grained Mixture-of-Experts (MoE) layers (1 always-active shared expert + routed experts) and multi-turn reinforcement learning ([MindStudio Architecture Breakdown](https://www.mindstudio.ai/blog/recursive-flint-benchmark-coding-scores)), **Nano-Flint** scales the exact same architectural design down to fit inside a single **Kaggle Free-Tier `2x Tesla T4` (32 GB total VRAM)** notebook in **~6 hours**.
 
-Instead of pretraining from random weights—which requires trillions of tokens—you use **Sparse Upcycling**: initializing the MoE experts from `Qwen/Qwen2.5-Coder-0.5B` (24 layers), keeping the first 2 layers dense, and converting layers 2–23 into **Fine-Grained MoE blocks (1 Shared Expert + 8 Routed Experts, Top-2 active per token)**. This expands total model capacity from **0.49B to ~1.85B parameters** while keeping active compute at **~0.62B parameters per token**.
+Instead of pretraining from random weights – which requires trillions of tokens – you use **Sparse Upcycling**: initializing the MoE experts from `Qwen/Qwen2.5-Coder-0.5B` (24 layers), keeping the first 2 layers dense, and converting layers 2–23 into **Fine-Grained MoE blocks (1 Shared Expert + 8 Routed Experts, Top-2 active per token)**. This expands total model capacity from **0.49B to ~1.85B parameters** while keeping active compute at **~0.62B parameters per token**.
 
 | System Component | Assigned Device | Precision & Memory Technique | Peak VRAM Usage | Engineering Purpose |
 | :--- | :--- | :--- | ---: | :--- |
@@ -330,7 +330,7 @@ def verify_code_rollout(completion: str, test_list: List[str], timeout_sec: floa
     return {"reward": reward, "syntax_ok": syntax_ok, "pass_rate": 0.0, "passed_all": 0.0}
 ```
 
-### Cell 4: Stage 1 — Router Warm-Up & Expert Specialization on `cuda:0`
+### Cell 4: Stage 1 – Router Warm-Up & Expert Specialization on `cuda:0`
 
 Before running RL, warming up the newly upcycled MoE routers for 200–300 steps on ground-truth code solutions prevents early expert collapse and teaches the gating network to separate algorithmic patterns across the 8 routed experts.
 
@@ -410,7 +410,7 @@ for step in range(1, WARMUP_STEPS + 1):
         )
 ```
 
-### Cell 5: Stage 2 — Dual-GPU Execution-Verified GRPO Loop (`cuda:1` Rollouts + `cuda:0` Policy)
+### Cell 5: Stage 2 – Dual-GPU Execution-Verified GRPO Loop (`cuda:1` Rollouts + `cuda:0` Policy)
 
 Here is where Kaggle's `2x T4` shines:
 * **`cuda:1` (`rollout_model`)** generates $G = 4$ group rollouts per coding problem in parallel and computes reference log-probabilities without storing activation graphs on `cuda:0`.

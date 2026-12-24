@@ -14,29 +14,18 @@ venv/
 env/
 .ipynb_checkpoints/
 
+# Build, test, and linter caches
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
 # Scratch / legacy run directories
 kaggle_*/
 colab_run/
-
-# Scratch debug scripts
-check_mbpp_tests.py
-gpu_test.py
-inspect_config.py
-inspect_layers.py
-inspect_text_config.py
-make_notebook.py
-generate_v10_notebook.py
-generate_colab_notebook.py
-patch_colab_train.py
-patch_v2.py
-probe_model.py
-smoke_test.py
-test_fn_extract.py
-test_inference.py
-test_mbpp_runner.py
-test_moe_7b.py
-test_qwen7b.py
-test_rank128.py
-test_runner_debug.py
-test_sandbox.py
-colab_train.py
+runs/
+outputs/
