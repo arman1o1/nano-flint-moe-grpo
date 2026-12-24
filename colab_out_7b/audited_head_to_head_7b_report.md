@@ -17,7 +17,7 @@ Audited empirical benchmark comparing stock **`Qwen/Qwen2.5-Coder-7B-Instruct`**
   3. **Mean Final Assertion Rate**: **86.44%** for Nano-Flint 7B MoE vs **81.33%** for Stock Base (**+5.11% net gain**).
   4. **Python Syntax Validity**: **99.33%** for Nano-Flint 7B MoE vs **92.00%** for Stock Base (**+7.33% net gain**).
   5. **Inference Latency (150 Tasks)**: **1712.81s (~28.5 min)** for Nano-Flint 7B MoE vs **2272.16s (~37.9 min)** for Stock Base (**559.35s faster, 24.6% latency reduction**).
-  6. **Expert Load Balance**: Stable token distribution across all 8 experts (**11.8% to 13.4%** vs 12.5% uniform target, router entropy $H = 2.02$).
+  6. **Expert Load Balance**: Stable token distribution across all 8 experts (**11.8% to 13.4%** vs 12.5% uniform target, mean per-layer eval entropy $H = 1.76$ from `router_telemetry.json`; final GRPO training-step entropy $H = 2.02$ from `training_history.json`).
 
 ---
 
@@ -31,7 +31,7 @@ All metrics evaluated sequentially across the exact same **150 held-out MBPP tes
 | **Turn 1 Pass@1 (%)** | 32.00% (48 / 150) | **78.67% (118 / 150)** | **+46.67% (2.46x)** |
 | **Overall Solved Pass@2 (%)** | 79.33% (119 / 150) | **82.67% (124 / 150)** | **+3.34% (+5 tasks)** |
 | **Mean Final Assertion Rate (%)** | 81.33% | **86.44%** | **+5.11%** |
-| **Turn 2 Repairs (Count)** | 71 repaired (out of 102 failed) | 6 repaired (out of 32 failed) | — |
+| **Turn 2 Repairs (Count)** | 71 repaired (out of 102 failed) | 6 repaired (out of 32 failed) | – |
 | **Turn 2 Repair Rate (%)** | 69.61% | 18.75% | -50.86% *(Ceiling Effect)* |
 | **150-Task Eval Wall-Clock Time** | 2272.16s (~37.9 min) | **1712.81s (~28.5 min)** | **-559.35s (-24.6%)** |
 
@@ -55,28 +55,28 @@ Evaluating repair rate in isolation creates an apparent paradox due to condition
 
 ## 4. Real Runtime Telemetry Charts
 
-![Nano-Flint 7B MoE Diagnostic Telemetry](file:///C:/Users/admin/.gemini/antigravity/brain/78fc7608-23c6-40fc-bb9f-310af978714b/eval_runtime_charts_7b.png)
+![Nano-Flint 7B MoE Diagnostic Telemetry](../eval_runtime_charts_7b.png)
 
 ### Telemetry Breakdown
-1. **Panel 1 (Top Left) — Audited Head-to-Head Comparison (N=150)**: 
+1. **Panel 1 (Top Left) – Audited Head-to-Head Comparison (N=150)**: 
    - Nano-Flint MoE leads on **Turn 1 Pass@1 (78.7% vs 32.0%)**, **Overall Pass@2 (82.7% vs 79.3%)**, and **Assertion Pass Rate (86.4% vs 81.3%)**.
-2. **Panel 2 (Top Right) — Multi-Turn Reflexion-CoT GRPO Dynamics**:
+2. **Panel 2 (Top Right) – Multi-Turn Reflexion-CoT GRPO Dynamics**:
    - 45 GRPO optimization steps with $G=6$ rollouts per task.
    - Mean reward steadily tracks between **+1.85 and +2.55**, with 8-step moving-average Group Pass@6 maintaining between **75% and 90%**.
-3. **Panel 3 (Bottom Left) — Cumulative Benchmark Trajectory (N=150)**:
+3. **Panel 3 (Bottom Left) – Cumulative Benchmark Trajectory (N=150)**:
    - Step-by-step cumulative solve rate across all 150 held-out tasks. Nano-Flint MoE maintains a sustained lead across the entire test set (blue shaded area, **+3.34% net gain**).
-4. **Panel 4 (Bottom Right) — Expert Load Distribution**:
+4. **Panel 4 (Bottom Right) – Expert Load Distribution**:
    - Target uniform load: **12.5%** per expert.
    - Measured runtime routing shares across all 26 MoE layers:
      - Expert 0: **12.2%** | Expert 1: **13.4%** | Expert 2: **13.1%** | Expert 3: **12.1%**
      - Expert 4: **12.6%** | Expert 5: **12.4%** | Expert 6: **11.8%** | Expert 7: **12.5%**
-   - Maximum deviation from equilibrium is just **0.9%**, with router entropy holding solid at $H = 2.02$ ($\approx \ln 8 = 2.079$).
+   - Maximum deviation from equilibrium is just **0.9%**, with mean per-layer eval entropy at $H = 1.76$ ($\ln 8 = 2.079$ max; final GRPO training-step entropy $H = 2.02$).
 
 ---
 
 ## 5. Hardware & Upcycling Architecture
 
-![Nano-Flint 7B Sparse MoE Architecture](./architecture_diagram.png)
+![Nano-Flint 7B Sparse MoE Architecture](../architecture_diagram.png)
 
 | Parameter Category | Specification |
 | :--- | :--- |
@@ -94,8 +94,8 @@ Evaluating repair rate in isolation creates an apparent paradox due to condition
 
 All release artifacts are archived locally in `./colab_out_7b/`:
 
-- [head_to_head_results.json](file:///c:/Users/admin/Downloads/karggle-projects/Nano%20Flint%20Moe%20Grpo/colab_out_7b/head_to_head_results.json): Audited comparative metrics.
-- [base_eval_history.json](file:///c:/Users/admin/Downloads/karggle-projects/Nano%20Flint%20Moe%20Grpo/colab_out_7b/base_eval_history.json) & [flint_eval_history.json](file:///c:/Users/admin/Downloads/karggle-projects/Nano%20Flint%20Moe%20Grpo/colab_out_7b/flint_eval_history.json): Per-task records for all 150 held-out MBPP tasks.
-- [training_history.json](file:///c:/Users/admin/Downloads/karggle-projects/Nano%20Flint%20Moe%20Grpo/colab_out_7b/training_history.json) & [router_telemetry.json](file:///c:/Users/admin/Downloads/karggle-projects/Nano%20Flint%20Moe%20Grpo/colab_out_7b/router_telemetry.json): GRPO step metrics and token routing counts.
-- [eval_runtime_charts_7b.png](file:///c:/Users/admin/Downloads/karggle-projects/Nano%20Flint%20Moe%20Grpo/colab_out_7b/eval_runtime_charts_7b.png): 4-panel 2400x1800 high-resolution runtime diagnostics.
-- [colab_train_7b.py](file:///c:/Users/admin/Downloads/karggle-projects/Nano%20Flint%20Moe%20Grpo/colab_train_7b.py): Complete, runnable 150-task benchmark pipeline.
+- [head_to_head_results.json](./head_to_head_results.json): Audited comparative metrics.
+- [base_eval_history.json](./base_eval_history.json) & [flint_eval_history.json](./flint_eval_history.json): Per-task records for all 150 held-out MBPP tasks.
+- [training_history.json](./training_history.json) & [router_telemetry.json](./router_telemetry.json): GRPO step metrics and token routing counts.
+- [eval_runtime_charts_7b.png](../eval_runtime_charts_7b.png): 4-panel 3380x2579 high-resolution runtime diagnostics.
+- [colab_train_7b.py](../colab_train_7b.py): Backward-compatible CLI wrapper for the 150-task benchmark pipeline.

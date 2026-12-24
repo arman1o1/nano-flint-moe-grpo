@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-type-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install CPU PyTorch and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.4.0"
+          python -m pip install -e ".[dev]"
+
+      - name: Ruff lint
+        run: ruff check src tests colab_train_7b.py generate_polished_charts.py generate_arch_diagram.py
+
+      - name: Ruff format check
+        run: ruff format --check src tests colab_train_7b.py generate_polished_charts.py generate_arch_diagram.py
+
+      - name: Mypy type check
+        run: mypy src/nano_flint_moe_grpo
+
+      - name: Pytest suite
+        run: pytest -v
+
+      - name: CLI smoke checks
+        run: |
+          nano-flint --version
+          nano-flint audit-summary --results-dir colab_out_7b
+          nano-flint verify-demo

@@ -1,0 +1,84 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "nano-flint-moe-grpo"
+version = "0.2.0"
+description = "Sparse MoE upcycling and Bounded-Horizon Reflexion-CoT GRPO toolkit for code generation models."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Arman Aartiya" }]
+keywords = [
+    "moe",
+    "mixture-of-experts",
+    "grpo",
+    "reinforcement-learning",
+    "reflexion",
+    "code-generation",
+    "pytorch",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "torch>=2.4.0",
+    "numpy>=1.26.0",
+    "matplotlib>=3.8.0",
+]
+
+[project.optional-dependencies]
+train = [
+    "transformers>=4.48.0",
+    "datasets>=3.0.0",
+    "accelerate>=1.0.0",
+    "seaborn>=0.13.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+]
+
+[project.scripts]
+nano-flint = "nano_flint_moe_grpo.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/arman1o1/nano-flint-moe-grpo"
+Repository = "https://github.com/arman1o1/nano-flint-moe-grpo"
+Issues = "https://github.com/arman1o1/nano-flint-moe-grpo/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/nano_flint_moe_grpo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = false
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = true
+check_untyped_defs = true
+ignore_missing_imports = true
+files = ["src/nano_flint_moe_grpo"]
